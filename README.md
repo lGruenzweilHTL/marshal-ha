@@ -1,63 +1,63 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/lGruenzweilHTL/marshal-ha/main/custom_components/marshal/brand/icon%402x.png" alt="Marshal logo" width="128" height="128">
+</p>
+
 # Marshal for Home Assistant
 
-A custom integration that makes [Marshal](https://github.com/lGruenzweilHTL/marshal) an Assist conversation agent. Every turn you speak to a
-voice satellite or type into the Assist dialog is forwarded to Marshal; Marshal's reply streams back into Home
-Assistant, so text-to-speech can start before the whole answer is ready.
+[![Release](https://img.shields.io/github/v/release/lGruenzweilHTL/marshal-ha?label=release&color=FF8A3D)](https://github.com/lGruenzweilHTL/marshal-ha/releases)
+[![HACS: custom repository](https://img.shields.io/badge/HACS-custom%20repository-41BDF5)](https://hacs.xyz/docs/faq/custom_repositories/)
+[![Home Assistant 2026.9 or newer](https://img.shields.io/badge/Home%20Assistant-2026.9%2B-18BCF2?logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-online-FF8A3D)](https://lgruenzweilhtl.github.io/marshal/home-assistant-component/)
 
-The integration only sends the turn itself: the text, its language, the conversation id, the device, satellite and
-area it came from, the Home Assistant user, and whether it was spoken or typed. It sends no entity states — Marshal
-reads what it needs from Home Assistant on its own.
+Talk to [Marshal](https://github.com/lGruenzweilHTL/marshal) through Assist and use it in your automations.
 
-Requires Home Assistant 2026.9 or newer and a Marshal instance that serves API version 1.
+## What is Marshal?
 
-## Installation
+[Marshal](https://github.com/lGruenzweilHTL/marshal) is an open-source AI assistant for your home that runs on your own
+hardware, with local or cloud models. It works with your smart home, 3D printer, mail, calendar and notes, and asks
+before it does anything risky.
 
-### HACS (custom repository)
+This integration is only the connection: **you need a running Marshal server**
+([getting started](https://lgruenzweilhtl.github.io/marshal/)). Marshal is in early development and can change dramatically without notice.
 
-Add this repository in HACS under **⋮ → Custom repositories** with the category **Integration**, install
-**Marshal** and restart Home Assistant.
+## What you get
 
-### Manual
+- **Conversation agent:** Marshal answers on your voice satellites and in the Assist dialog, in German and English.
+- **AI Task entity:** automations can have Marshal generate text or structured data, also from camera images.
+- **Sensors and a calendar:** cost and usage, open approvals, background tasks, health, and Marshal's schedule.
+  [All sensors and a ready-made dashboard](https://lgruenzweilhtl.github.io/marshal/home-assistant-component/stats/)
 
-Copy `custom_components/marshal` from this repository into the `custom_components` folder of your Home Assistant
-configuration (so that `custom_components/marshal/manifest.json` exists) and restart Home Assistant.
+Data goes only to the Marshal address you enter. The integration sends what you say or type and where it came from, plus
+the AI tasks you run, but no entity states
+([details](https://lgruenzweilhtl.github.io/marshal/home-assistant-component/how-it-works/)).
 
-## Create an API token
+## Setup
 
-The integration authenticates with a Marshal API token that has the scope `conversation:write`. Create one either
+[![Open this repository in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=lGruenzweilHTL&repository=marshal-ha&category=integration)
+[![Add the Marshal integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=marshal)
 
-- in Marshal's web interface under **Security → API tokens**, or
-- on the Marshal host, in the directory of its `docker-compose.yml`:
+1. Download **Marshal** in HACS and restart Home Assistant.
+2. Create a token on your Marshal server, or in its web interface under **Security → API tokens**:
 
-  ```sh
-  docker compose exec marshal marshal tokens create --name home-assistant --scope conversation:write
-  ```
+   ```sh
+   docker compose exec marshal marshal tokens create --name home-assistant --scope home-assistant
+   ```
 
-The token is shown only once. Copy it for the next step.
+   Older Marshal versions don't know `home-assistant` and have no stats. Use
+   `--scope conversation:write --scope aitasks:write` there.
 
-## Set up the integration
+3. Add the **Marshal** integration and enter Marshal's address and the token.
+4. Under **Settings → Voice assistants**, set your assistant's **Conversation agent** to **Marshal**.
+5. Turn **Prefer handling commands locally** off there, or Home Assistant answers some sentences itself.
 
-1. **Settings → Devices & services → Add integration → Marshal.**
-2. Enter Marshal's address (for example `http://marshal.local:8080`, including a path base if Marshal runs behind a
-   reverse proxy) and the API token.
+More in the [setup guide](https://lgruenzweilhtl.github.io/marshal/home-assistant-component/installation/).
 
-The setup checks that Marshal is reachable, that it supports this integration's API version and that it accepts
-the token, and names the problem if one of them fails.
+## Help
 
-## Use Marshal in an Assist pipeline
-
-1. **Settings → Voice assistants**, open your assistant (or add one).
-2. Set **Conversation agent** to **Marshal**.
-3. Turn **Prefer handling commands locally** off. When it is on, Home Assistant answers sentences it recognizes
-   itself and Marshal never sees them.
-4. Pick speech-to-text and text-to-speech engines as usual. With a streaming text-to-speech engine, replies start
-   playing while Marshal is still answering.
-
-Marshal replies in German or English, following the pipeline's language.
-
-When Marshal asks a question (for example to confirm unlocking a door), the satellite keeps listening for your
-answer. If Marshal is unreachable or fails, the satellite says so briefly in your language; details are in the Home
-Assistant log.
+[Troubleshooting](https://lgruenzweilhtl.github.io/marshal/home-assistant-component/troubleshooting/) ·
+[Report a problem](https://github.com/lGruenzweilHTL/marshal-ha/issues) ·
+[Marshal server](https://github.com/lGruenzweilHTL/marshal)
 
 ## Development
 

@@ -5,10 +5,10 @@
   "codeowners": ["@lGruenzweilHTL"],
   "config_flow": true,
   "dependencies": ["ai_task", "conversation"],
-  "documentation": "https://github.com/lGruenzweilHTL/marshal/tree/main/ha",
+  "documentation": "https://lgruenzweilhtl.github.io/marshal/home-assistant-component/",
   "integration_type": "service",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/lGruenzweilHTL/marshal/issues",
+  "issue_tracker": "https://github.com/lGruenzweilHTL/marshal-ha/issues",
   "requirements": [],
   "version": "0.1.0"
 }
