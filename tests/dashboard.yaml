@@ -1,0 +1,78 @@
+title: Marshal
+path: marshal
+type: sections
+max_columns: 3
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: Needs attention
+        icon: mdi:bell-alert-outline
+      - type: tile
+        entity: sensor.marshal_open_approvals
+        name: Approvals
+      - type: tile
+        entity: sensor.marshal_pending_input_requests
+        name: Input requests
+      - type: tile
+        entity: sensor.marshal_open_suggestions
+        name: Suggestions
+      - type: tile
+        entity: sensor.marshal_unread_inbox_items
+        name: Inbox
+  - type: grid
+    cards:
+      - type: heading
+        heading: Tasks and health
+        icon: mdi:list-status
+      - type: tile
+        entity: sensor.marshal_running_tasks
+        name: Running
+      - type: tile
+        entity: sensor.marshal_waiting_tasks
+        name: Waiting
+      - type: tile
+        entity: sensor.marshal_failed_tasks_last_day
+        name: Failed (24 h)
+      - type: tile
+        entity: sensor.marshal_next_scheduled_run
+        name: Next run
+      - type: tile
+        entity: binary_sensor.marshal_health_problem
+        name: Health
+      - type: tile
+        entity: binary_sensor.marshal_kill_switch
+        name: Kill switch
+  - type: grid
+    cards:
+      - type: heading
+        heading: Cost and usage
+        icon: mdi:cash-multiple
+      - type: tile
+        entity: sensor.marshal_cost_today
+        name: Cost today
+      - type: tile
+        entity: sensor.marshal_cost_this_month
+        name: Cost this month
+      - type: tile
+        entity: sensor.marshal_runs_today
+        name: Runs today
+      - type: tile
+        entity: sensor.marshal_failed_runs_today
+        name: Failed runs
+      - type: tile
+        entity: sensor.marshal_median_time_to_first_reply
+        name: First reply
+      - type: history-graph
+        hours_to_show: 72
+        entities:
+          - sensor.marshal_cost_today
+  - type: grid
+    cards:
+      - type: heading
+        heading: Schedule
+        icon: mdi:calendar-clock
+      - type: calendar
+        initial_view: listWeek
+        entities:
+          - calendar.marshal_schedule

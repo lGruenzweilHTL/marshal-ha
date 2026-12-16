@@ -19,6 +19,8 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 
 from custom_components.marshal.const import CONF_TOKEN, CONF_URL, DOMAIN
 
+from .common import mock_marshal
+
 URL = "http://marshal.local:8080"
 AI_TASKS = f"{URL}/api/v1/ai-tasks"
 ENTITY = "ai_task.marshal"
@@ -27,10 +29,12 @@ ENTITY = "ai_task.marshal"
 @pytest.fixture
 async def entry(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> MockConfigEntry:
     """Set up Marshal; depends on aioclient_mock so the shared session is the mocked one."""
+    mock_marshal(aioclient_mock)  # a token with only the scopes of version 0.1.0
     config_entry = MockConfigEntry(domain=DOMAIN, unique_id=URL, data={CONF_URL: URL, CONF_TOKEN: "mrs_token"})
     config_entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
+    aioclient_mock.mock_calls.clear()  # the tests look at the calls they cause, not the scope check of the setup
     return config_entry
 
 

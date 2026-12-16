@@ -75,7 +75,7 @@ class MarshalConversationEntity(conversation.ConversationEntity, conversation.Ab
         self, user_input: conversation.ConversationInput, chat_log: conversation.ChatLog
     ) -> conversation.ConversationResult:
         """Forward the turn and stream Marshal's reply into the chat log."""
-        client: MarshalClient = self._entry.runtime_data
+        client: MarshalClient = self._entry.runtime_data.client
         request = TurnMapper(self.hass).map(user_input, chat_log.conversation_id)
         outcome: list[Final] = []
         streamed = False
@@ -104,6 +104,8 @@ class MarshalConversationEntity(conversation.ConversationEntity, conversation.Ab
     ) -> conversation.ConversationResult:
         kind = "unreachable" if isinstance(err, MarshalConnectionError) else "auth" if isinstance(err, MarshalAuthError) else "failed"
         _LOGGER.warning("Marshal turn failed (%s): %s", kind, err)
+        if kind == "auth":
+            self._entry.async_start_reauth(self.hass)
         language = user_input.language.split("-")[0].lower()
         message = _ERRORS[kind].get(language, _ERRORS[kind]["en"])
         chat_log.async_add_assistant_content_without_tools(conversation.AssistantContent(agent_id=self.entity_id, content=message))

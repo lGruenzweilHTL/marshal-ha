@@ -1,0 +1,64 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "kill_switch": {
+        "default": "mdi:power-plug",
+        "state": {
+          "on": "mdi:power-plug-off"
+        }
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "default": "mdi:calendar-clock"
+      }
+    },
+    "sensor": {
+      "cost_today": {
+        "default": "mdi:cash"
+      },
+      "cost_month": {
+        "default": "mdi:cash-multiple"
+      },
+      "runs_today": {
+        "default": "mdi:play-circle-outline"
+      },
+      "failed_runs_today": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "median_first_reply": {
+        "default": "mdi:timer-outline"
+      },
+      "approvals": {
+        "default": "mdi:check-decagram-outline"
+      },
+      "input_requests": {
+        "default": "mdi:comment-question-outline"
+      },
+      "suggestions": {
+        "default": "mdi:lightbulb-outline"
+      },
+      "inbox": {
+        "default": "mdi:inbox"
+      },
+      "running_tasks": {
+        "default": "mdi:progress-clock"
+      },
+      "waiting_tasks": {
+        "default": "mdi:timer-sand"
+      },
+      "failed_tasks": {
+        "default": "mdi:alert-circle-outline"
+      },
+      "next_run": {
+        "default": "mdi:calendar-clock"
+      },
+      "health_warnings": {
+        "default": "mdi:heart-pulse"
+      },
+      "version": {
+        "default": "mdi:tag-outline"
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Marshal",
-        "description": "Enter the address of your Marshal instance and an API token with the scopes conversation:write and aitasks:write (create one in Marshal under Security or with `marshal tokens create --name home-assistant --scope conversation:write --scope aitasks:write`).",
+        "description": "Enter the address of your Marshal instance and an API token. Create one in Marshal under Security or with `marshal tokens create --name home-assistant --scope home-assistant`. It needs conversation:write; aitasks:write enables the AI Task entity and the stats: scopes enable sensors and the calendar.",
         "data": {
           "url": "URL",
           "token": "API token"
@@ -15,12 +15,24 @@
       },
       "reauth_confirm": {
         "title": "New API token for Marshal",
-        "description": "Marshal rejected the token or it lacks a scope. Enter a new API token with the scopes conversation:write and aitasks:write.",
+        "description": "Marshal rejected the token or it lacks a scope. Enter a new API token. Create one with the Home Assistant preset to keep all sensors; at least {scopes} is required.",
         "data": {
           "token": "API token"
         },
         "data_description": {
           "token": "Shown once when the token is created."
+        }
+      },
+      "reconfigure": {
+        "title": "Change the Marshal connection",
+        "description": "Change the address of your Marshal instance, and enter a new API token if you want to replace the current one.",
+        "data": {
+          "url": "URL",
+          "token": "API token"
+        },
+        "data_description": {
+          "url": "For example http://marshal.local:8080",
+          "token": "Leave empty to keep the current token."
         }
       }
     },
@@ -30,16 +42,18 @@
       "invalid_auth": "Marshal rejected the API token",
       "invalid_url": "Enter a full http:// or https:// address",
       "unknown": "Unexpected answer from Marshal; see the log",
-      "missing_scope": "The API token lacks the scope aitasks:write"
+      "missing_scope": "The API token lacks the scope {scope}",
+      "already_configured": "This Marshal instance is already configured"
     },
     "abort": {
       "already_configured": "This Marshal instance is already configured",
-      "reauth_successful": "The new API token is saved"
+      "reauth_successful": "The new API token is saved",
+      "reconfigure_successful": "The connection is updated"
     }
   },
   "exceptions": {
     "missing_scope": {
-      "message": "The Marshal API token lacks the scope {scope}. Create a token with conversation:write and {scope} and enter it in the reauthentication step."
+      "message": "The Marshal API token lacks the scope {scope}. Create a token with the Home Assistant preset, which includes it, and enter it in the reauthentication step."
     },
     "invalid_auth": {
       "message": "Marshal rejected the API token. Enter a new token in the reauthentication step."
@@ -67,6 +81,94 @@
     },
     "server_error": {
       "message": "Marshal failed to run the task (HTTP {status})."
+    },
+    "unnamed_task": {
+      "message": "Scheduled task"
+    },
+    "schedule_rejected": {
+      "message": "Marshal refused to list the schedule. The API token needs the scope stats:schedule."
+    },
+    "schedule_failed": {
+      "message": "Marshal could not list the schedule."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Marshal options",
+        "description": "Marshal reports costs without a currency. Enter the currency of your prices to show the cost sensors in it; Marshal's values are not converted.",
+        "data": {
+          "currency": "Currency"
+        },
+        "data_description": {
+          "currency": "ISO 4217 code such as EUR or USD. Leave empty for no unit."
+        }
+      }
+    },
+    "error": {
+      "invalid_currency": "Enter a three-letter currency code such as EUR"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cost_today": {
+        "name": "Cost today"
+      },
+      "cost_month": {
+        "name": "Cost this month"
+      },
+      "runs_today": {
+        "name": "Runs today"
+      },
+      "failed_runs_today": {
+        "name": "Failed runs today"
+      },
+      "median_first_reply": {
+        "name": "Median time to first reply"
+      },
+      "approvals": {
+        "name": "Open approvals"
+      },
+      "input_requests": {
+        "name": "Pending input requests"
+      },
+      "suggestions": {
+        "name": "Open suggestions"
+      },
+      "inbox": {
+        "name": "Unread inbox items"
+      },
+      "running_tasks": {
+        "name": "Running tasks"
+      },
+      "waiting_tasks": {
+        "name": "Waiting tasks"
+      },
+      "failed_tasks": {
+        "name": "Failed tasks last day"
+      },
+      "next_run": {
+        "name": "Next scheduled run"
+      },
+      "health_warnings": {
+        "name": "Health warnings"
+      },
+      "version": {
+        "name": "Version"
+      }
+    },
+    "binary_sensor": {
+      "kill_switch": {
+        "name": "Kill switch"
+      },
+      "health_problem": {
+        "name": "Health problem"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Schedule"
+      }
     }
   }
 }

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mit Marshal verbinden",
-        "description": "Gib die Adresse deiner Marshal-Instanz und ein API-Token mit den Scopes conversation:write und aitasks:write ein (in Marshal unter Sicherheit oder mit `marshal tokens create --name home-assistant --scope conversation:write --scope aitasks:write` erstellen).",
+        "description": "Gib die Adresse deiner Marshal-Instanz und ein API-Token ein. Erstelle es in Marshal unter Sicherheit oder mit `marshal tokens create --name home-assistant --scope home-assistant`. Es braucht conversation:write; aitasks:write schaltet die KI-Aufgaben-Entität frei und die stats:-Scopes die Sensoren und den Kalender.",
         "data": {
           "url": "URL",
           "token": "API-Token"
@@ -15,12 +15,24 @@
       },
       "reauth_confirm": {
         "title": "Neues API-Token für Marshal",
-        "description": "Marshal hat das Token abgelehnt oder ihm fehlt ein Scope. Gib ein neues API-Token mit den Scopes conversation:write und aitasks:write ein.",
+        "description": "Marshal hat das Token abgelehnt oder ihm fehlt ein Scope. Gib ein neues API-Token ein. Erstelle es mit der Vorlage Home Assistant, damit alle Sensoren erhalten bleiben; mindestens nötig: {scopes}.",
         "data": {
           "token": "API-Token"
         },
         "data_description": {
           "token": "Wird nur einmal beim Erstellen angezeigt."
+        }
+      },
+      "reconfigure": {
+        "title": "Marshal-Verbindung ändern",
+        "description": "Ändere die Adresse deiner Marshal-Instanz und gib ein neues API-Token ein, wenn du das aktuelle ersetzen willst.",
+        "data": {
+          "url": "URL",
+          "token": "API-Token"
+        },
+        "data_description": {
+          "url": "Zum Beispiel http://marshal.local:8080",
+          "token": "Leer lassen, um das aktuelle Token zu behalten."
         }
       }
     },
@@ -30,16 +42,18 @@
       "invalid_auth": "Marshal hat das API-Token abgelehnt",
       "invalid_url": "Gib eine vollständige http://- oder https://-Adresse ein",
       "unknown": "Unerwartete Antwort von Marshal; siehe Protokoll",
-      "missing_scope": "Dem API-Token fehlt der Scope aitasks:write"
+      "missing_scope": "Dem API-Token fehlt der Scope {scope}",
+      "already_configured": "Diese Marshal-Instanz ist bereits eingerichtet"
     },
     "abort": {
       "already_configured": "Diese Marshal-Instanz ist bereits eingerichtet",
-      "reauth_successful": "Das neue API-Token ist gespeichert"
+      "reauth_successful": "Das neue API-Token ist gespeichert",
+      "reconfigure_successful": "Die Verbindung ist aktualisiert"
     }
   },
   "exceptions": {
     "missing_scope": {
-      "message": "Dem Marshal-API-Token fehlt der Scope {scope}. Erstelle ein Token mit conversation:write und {scope} und gib es bei der erneuten Anmeldung ein."
+      "message": "Dem Marshal-API-Token fehlt der Scope {scope}. Erstelle ein Token mit der Vorlage Home Assistant, die ihn enthält, und gib es bei der erneuten Anmeldung ein."
     },
     "invalid_auth": {
       "message": "Marshal hat das API-Token abgelehnt. Gib bei der erneuten Anmeldung ein neues Token ein."
@@ -67,6 +81,94 @@
     },
     "server_error": {
       "message": "Marshal konnte die Aufgabe nicht ausführen (HTTP {status})."
+    },
+    "unnamed_task": {
+      "message": "Geplante Aufgabe"
+    },
+    "schedule_rejected": {
+      "message": "Marshal hat die Auflistung des Zeitplans abgelehnt. Das API-Token braucht den Scope stats:schedule."
+    },
+    "schedule_failed": {
+      "message": "Marshal konnte den Zeitplan nicht auflisten."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Marshal-Optionen",
+        "description": "Marshal meldet Kosten ohne Währung. Gib die Währung deiner Preise ein, damit die Kostensensoren sie anzeigen; die Werte von Marshal werden nicht umgerechnet.",
+        "data": {
+          "currency": "Währung"
+        },
+        "data_description": {
+          "currency": "ISO-4217-Code wie EUR oder USD. Leer lassen für keine Einheit."
+        }
+      }
+    },
+    "error": {
+      "invalid_currency": "Gib einen dreistelligen Währungscode wie EUR ein"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "cost_today": {
+        "name": "Kosten heute"
+      },
+      "cost_month": {
+        "name": "Kosten diesen Monat"
+      },
+      "runs_today": {
+        "name": "Läufe heute"
+      },
+      "failed_runs_today": {
+        "name": "Fehlgeschlagene Läufe heute"
+      },
+      "median_first_reply": {
+        "name": "Mediane Zeit bis zur ersten Antwort"
+      },
+      "approvals": {
+        "name": "Offene Freigaben"
+      },
+      "input_requests": {
+        "name": "Offene Rückfragen"
+      },
+      "suggestions": {
+        "name": "Offene Vorschläge"
+      },
+      "inbox": {
+        "name": "Ungelesene Eingangsmeldungen"
+      },
+      "running_tasks": {
+        "name": "Laufende Aufgaben"
+      },
+      "waiting_tasks": {
+        "name": "Wartende Aufgaben"
+      },
+      "failed_tasks": {
+        "name": "Fehlgeschlagene Aufgaben letzter Tag"
+      },
+      "next_run": {
+        "name": "Nächster geplanter Lauf"
+      },
+      "health_warnings": {
+        "name": "Gesundheitswarnungen"
+      },
+      "version": {
+        "name": "Version"
+      }
+    },
+    "binary_sensor": {
+      "kill_switch": {
+        "name": "Notaus"
+      },
+      "health_problem": {
+        "name": "Gesundheitsproblem"
+      }
+    },
+    "calendar": {
+      "schedule": {
+        "name": "Zeitplan"
+      }
     }
   }
 }

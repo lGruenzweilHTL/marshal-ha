@@ -16,7 +16,7 @@ from probatio import to_openapi
 
 from . import MarshalConfigEntry
 from .api import AiTaskFile, MarshalAuthError, MarshalConnectionError, MarshalError, MarshalResponseError, MarshalTimeoutError
-from .const import AI_TASK_SCOPE, DOMAIN
+from .const import AI_TASK_SCOPE, CONTEXT_REQUIRED_SCOPE, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -59,7 +59,7 @@ class MarshalAITaskEntity(ai_task.AITaskEntity):
             request["structure"] = to_openapi(task.structure, custom_serializer=llm.selector_serializer)
         files = await self.hass.async_add_executor_job(_read_files, task.attachments or [])
         try:
-            data = await self._entry.runtime_data.generate_data(request, files)
+            data = await self._entry.runtime_data.client.generate_data(request, files)
         except MarshalError as err:
             raise self._translated(err) from err
         return ai_task.GenDataTaskResult(conversation_id=chat_log.conversation_id, data=data)
@@ -67,7 +67,7 @@ class MarshalAITaskEntity(ai_task.AITaskEntity):
     def _translated(self, err: MarshalError) -> HomeAssistantError:
         key, placeholders = _error_key(err)
         if key in ("missing_scope", "invalid_auth"):
-            self._entry.async_start_reauth(self.hass)
+            self._entry.async_start_reauth(self.hass, context={CONTEXT_REQUIRED_SCOPE: AI_TASK_SCOPE})
         if key in ("server_error", "request_rejected"):
             _LOGGER.warning("Marshal AI task failed: %s", err)
         return HomeAssistantError(translation_domain=DOMAIN, translation_key=key, translation_placeholders=placeholders)

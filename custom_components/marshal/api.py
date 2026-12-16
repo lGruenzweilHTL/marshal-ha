@@ -6,6 +6,7 @@ import codecs
 import json
 from collections.abc import AsyncIterable, AsyncIterator
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from http import HTTPStatus
 from typing import Any
 
@@ -86,6 +87,23 @@ class Final:
     conversation_id: str
 
 
+@dataclass(frozen=True, slots=True)
+class ScheduleRun:
+    """One upcoming run of a scheduled task; `name` is None for an unnamed task."""
+
+    task_id: str
+    name: str | None
+    starts_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class Schedule:
+    """Answer of `GET /api/v1/stats/schedule`."""
+
+    runs: list[ScheduleRun]
+    truncated: bool
+
+
 type TurnEvent = TextDelta | Status | Final
 
 
@@ -120,6 +138,31 @@ class MarshalClient:
         body = await self._get_json(f"{API_PREFIX}/me", authenticated=True)
         scopes = body.get("scopes") if isinstance(body, dict) else None
         return [str(scope) for scope in scopes] if isinstance(scopes, list) else []
+
+    async def get_stats(self) -> dict[str, dict[str, Any]]:
+        """Return the stats sections the token may read (`cost`, `attention`, `tasks`)."""
+        body = await self._get_json(f"{API_PREFIX}/stats", authenticated=True)
+        if not isinstance(body, dict):
+            raise MarshalResponseError("Unexpected /stats response")
+        return {name: section for name, section in body.items() if isinstance(section, dict)}
+
+    async def get_schedule(self, start: datetime, end: datetime) -> Schedule:
+        """Return the scheduled runs from `start` (inclusive) to `end` (exclusive); the range is at most 62 days."""
+        body = await self._get_json(
+            f"{API_PREFIX}/stats/schedule", authenticated=True, params={"from": start.isoformat(), "to": end.isoformat()}
+        )
+        try:
+            runs = [
+                ScheduleRun(
+                    str(run["taskId"]),
+                    None if run.get("name") is None else str(run["name"]),
+                    _aware(datetime.fromisoformat(run["startsAt"])),
+                )
+                for run in body["runs"]
+            ]
+            return Schedule(runs, bool(body.get("truncated", False)))
+        except (ValueError, KeyError, TypeError, AttributeError) as err:
+            raise MarshalResponseError("Unexpected /stats/schedule response") from err
 
     async def stream_turn(self, request: dict[str, Any]) -> AsyncIterator[TurnEvent]:
         """Send one turn and yield its events; the last one is always a Final."""
@@ -164,10 +207,10 @@ class MarshalClient:
         except aiohttp.ClientError as err:
             raise MarshalConnectionError(str(err) or type(err).__name__) from err
 
-    async def _get_json(self, path: str, *, authenticated: bool) -> Any:
+    async def _get_json(self, path: str, *, authenticated: bool, params: dict[str, str] | None = None) -> Any:
         try:
             async with self._session.get(
-                f"{self._base_url}{path}", headers=self._auth() if authenticated else {}, timeout=CHECK_TIMEOUT
+                f"{self._base_url}{path}", headers=self._auth() if authenticated else {}, params=params, timeout=CHECK_TIMEOUT
             ) as response:
                 await self._raise_for_status(response)
                 try:
@@ -192,6 +235,11 @@ class MarshalClient:
             except ValueError:
                 pass
             raise MarshalResponseError(f"Marshal returned {response.status}", response.status, code)
+
+
+def _aware(value: datetime) -> datetime:
+    """Marshal sends offsets; a time without one is taken as UTC."""
+    return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
 
 
 def _turn_event(event: str, data: str) -> TurnEvent | None:
